@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/navigation_dashboard">
+
+    <!-- Dashboard Fragment -->
+    <fragment
+        android:id="@+id/navigation_dashboard"
+        android:name="com.example.sb_ai.fragments.DashboardFragment"
+        android:label="Dashboard"
+        tools:layout="@layout/fragment_dashboard">
+        <!-- Actions FROM Dashboard -->
+        <action
+            android:id="@+id/action_dashboard_to_study_plan"
+            app:destination="@id/navigation_study_plan" />
+        <action
+            android:id="@+id/action_dashboard_to_marks"
+            app:destination="@id/navigation_marks" />
+        <action
+            android:id="@+id/action_dashboard_to_profile"
+            app:destination="@id/navigation_profile" />
+    </fragment>
+
+    <!-- Study Plan Fragment -->
+    <fragment
+        android:id="@+id/navigation_study_plan"
+        android:name="com.example.sb_ai.fragments.AIStudyPlanFragment"
+        android:label="Study Plan"
+        tools:layout="@layout/fragment_ai_study_plan">
+        <!-- Actions FROM Study Plan -->
+        <action
+            android:id="@+id/action_study_plan_to_dashboard"
+            app:destination="@id/navigation_dashboard" />
+        <action
+            android:id="@+id/action_study_plan_to_marks"
+            app:destination="@id/navigation_marks" />
+        <action
+            android:id="@+id/action_study_plan_to_profile"
+            app:destination="@id/navigation_profile" />
+    </fragment>
+
+    <!-- Marks Fragment -->
+    <fragment
+        android:id="@+id/navigation_marks"
+        android:name="com.example.sb_ai.fragments.MarksFragment"
+        android:label="Marks"
+        tools:layout="@layout/fragment_marks">
+        <!-- Actions FROM Marks -->
+        <action
+            android:id="@+id/action_marks_to_dashboard"
+            app:destination="@id/navigation_dashboard" />
+        <action
+            android:id="@+id/action_marks_to_study_plan"
+            app:destination="@id/navigation_study_plan" />
+        <action
+            android:id="@+id/action_marks_to_profile"
+            app:destination="@id/navigation_profile" />
+    </fragment>
+
+    <!-- Profile Fragment -->
+    <fragment
+        android:id="@+id/navigation_profile"
+        android:name="com.example.sb_ai.fragments.ProfileFragment"
+        android:label="Profile"
+        tools:layout="@layout/fragment_profile">
+        <!-- Actions FROM Profile -->
+        <action
+            android:id="@+id/action_profile_to_dashboard"
+            app:destination="@id/navigation_dashboard" />
+        <action
+            android:id="@+id/action_profile_to_study_plan"
+            app:destination="@id/navigation_study_plan" />
+        <action
+            android:id="@+id/action_profile_to_marks"
+            app:destination="@id/navigation_marks" />
+    </fragment>
+
+</navigation>

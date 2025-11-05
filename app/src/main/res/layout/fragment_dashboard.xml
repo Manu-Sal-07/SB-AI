@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp"
+    tools:context=".fragments.DashboardFragment">
+
+    <TextView
+        android:id="@+id/welcomeTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Welcome, Student!"
+        android:textSize="24sp"
+        android:layout_marginBottom="32dp"/>
+
+    <Button
+        android:id="@+id/aiStudyPlanButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="AI Study Plan" />
+
+    <Button
+        android:id="@+id/mySavedPlansButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="My Saved Plans" />
+
+    <Button
+        android:id="@+id/pomodoroFocusButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Pomodoro Focus" />
+
+</LinearLayout>
