@@ -1,34 +1,31 @@
 package com.example.sb_ai.activities
 
 import android.content.Intent
+import android.graphics.drawable.AnimationDrawable
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.sb_ai.BuildConfig
 import com.example.sb_ai.databinding.ActivityAiStudyPlanBinding
-import com.example.sb_ai.utils.GroqApiService
+import com.example.sb_ai.models.StudyPlan
+import com.example.sb_ai.models.MicroTask
+import com.example.sb_ai.utils.ApiClient
 import com.example.sb_ai.utils.StudyPlanRequest
-import com.example.sb_ai.utils.StudyPlanResponse
-import com.google.gson.GsonBuilder
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 class AIStudyPlanActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAiStudyPlanBinding
-    private lateinit var groqApiService: GroqApiService
-
+    private val apiService = ApiClient.instance
+    private lateinit var auth: FirebaseAuth
+    
     companion object {
-        private const val TAG = "AIStudyPlanActivity"
-        // BASE_URL is now set in setupGroqApi() to point to the Flask server
+        const val TAG = "AIStudyPlanActivity"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,89 +33,112 @@ class AIStudyPlanActivity : AppCompatActivity() {
         binding = ActivityAiStudyPlanBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupGroqApi()
+        auth = FirebaseAuth.getInstance()
+
+        startBackgroundAnimation()
+        runEntranceAnimations()
 
         binding.generatePlanButton.setOnClickListener {
             generateStudyPlan()
         }
     }
 
-    private fun setupGroqApi() {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
-
-        val httpClient = OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .build()
-
-        val gson = GsonBuilder().setLenient().create() // Use setLenient() for potentially malformed JSON
-
-        val retrofit = Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:5000/") // Pointing to your local Flask server
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .client(httpClient)
-            .build()
-
-        groqApiService = retrofit.create(GroqApiService::class.java)
-    }
-
     private fun generateStudyPlan() {
-        val subject = binding.subjectEditText.text.toString()
-        val syllabus = binding.syllabusEditText.text.toString()
+        val subject = binding.subjectEditText.text.toString().trim()
+        val syllabus = binding.syllabusEditText.text.toString().trim()
+        val days = binding.daysEditText.text.toString().trim()
 
-        if (subject.isEmpty() || syllabus.isEmpty()) {
-            Toast.makeText(this, "Please enter subject and syllabus", Toast.LENGTH_SHORT).show()
+        if (subject.isEmpty() || syllabus.isEmpty() || days.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        binding.studyPlanOutputLayout.removeAllViews() // Clear previous results
-        binding.generatePlanButton.isEnabled = false
-        binding.generatePlanButton.text = "Generating..."
+        showLoading(true)
 
-        Log.d(TAG, "GROQ_API_KEY: ${BuildConfig.GROQ_API_KEY}") // Add this line for debugging
+        val prompt = "Generate a study plan for the subject '$subject' covering the following topics: '$syllabus' over a period of $days days."
+        val request = StudyPlanRequest(prompt)
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val prompt = "Act as a study planner for engineering students. Generate a study plan for subject $subject with the following syllabus: $syllabus. Categorize topics into Very Important, Medium Important, and Less Important (cover if you have time). Also create short flashcards for quick revision. Format the output clearly with headings for each category and flashcards."
-                val request = StudyPlanRequest(prompt = prompt)
-
-                val response = groqApiService.generatePlan(request)
-
+                val response = apiService.generateStructuredStudyPlan(request)
                 withContext(Dispatchers.Main) {
-                    binding.generatePlanButton.isEnabled = true
-                    binding.generatePlanButton.text = "Generate Study Plan"
-
+                    showLoading(false)
                     if (response.isSuccessful && response.body() != null) {
-                        val studyPlanResponse = response.body()
-                        val generatedContent = studyPlanResponse?.study_plan
-
-                        if (!generatedContent.isNullOrEmpty()) {
-                            val intent = Intent(this@AIStudyPlanActivity, StudyPlanDisplayActivity::class.java)
-                            intent.putExtra("STUDY_PLAN_CONTENT", generatedContent)
-                            val topic = binding.subjectEditText.text.toString().trim() // Get the topic from the EditText
-                            intent.putExtra("STUDY_TOPIC", topic) // ADD THIS LINE
-                            startActivity(intent)
-                        } else {
-                            Toast.makeText(this@AIStudyPlanActivity, "Failed to generate study plan: Empty response", Toast.LENGTH_LONG).show()
-                            Log.e(TAG, "Empty response from Flask API: ${response.errorBody()?.string()}")
-                        }
+                        val microTasks = response.body()!!
+                        handleSuccessfulResponse(subject, microTasks)
                     } else {
-                        Toast.makeText(this@AIStudyPlanActivity, "Failed to generate study plan: ${response.code()}", Toast.LENGTH_LONG).show()
-                        Log.e(TAG, "Flask API error: ${response.code()} - ${response.errorBody()?.string()}")
+                        handleErrorResponse(response.errorBody()?.string())
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    binding.generatePlanButton.isEnabled = true
-                    binding.generatePlanButton.text = "Generate Study Plan"
-                    Toast.makeText(this@AIStudyPlanActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
-                    Log.e(TAG, "Exception during Flask API call", e)
+                    showLoading(false)
+                    handleErrorResponse(e.message)
                 }
             }
         }
+    }
+
+    private fun handleSuccessfulResponse(topic: String, tasks: List<MicroTask>) {
+        Log.d(TAG, "handleSuccessfulResponse: Received ${tasks.size} tasks for topic: $topic")
+        tasks.forEachIndexed { index, task ->
+            Log.d(TAG, "Task $index: ${task.taskTitle} - ${task.description}")
+        }
+        
+        val userId = auth.currentUser?.uid ?: ""
+        val studyPlan = StudyPlan(
+            userId = userId,
+            topic = topic,
+            tasks = tasks
+        )
+
+        Log.d(TAG, "Created StudyPlan with ID: ${studyPlan.id}, UserId: $userId, Topic: $topic, Tasks: ${studyPlan.tasks.size}")
+
+        val intent = Intent(this, StudyPlanDisplayActivity::class.java).apply {
+            putExtra("STUDY_PLAN", studyPlan)
+        }
+        startActivity(intent)
+    }
+
+    private fun handleErrorResponse(errorMessage: String?) {
+        Toast.makeText(this, "Failed to generate plan: ${errorMessage ?: "Unknown error"}", Toast.LENGTH_LONG).show()
+    }
+    
+    private fun showLoading(isLoading: Boolean) {
+        if (isLoading) {
+            binding.loadingProgressBar.visibility = View.VISIBLE
+            binding.generatePlanButton.text = ""
+            binding.generatePlanButton.isEnabled = false
+        } else {
+            binding.loadingProgressBar.visibility = View.GONE
+            binding.generatePlanButton.text = "Generate Plan"
+            binding.generatePlanButton.isEnabled = true
+        }
+    }
+
+    private fun startBackgroundAnimation() {
+        val animationDrawable = binding.rootLayout.background as AnimationDrawable
+        animationDrawable.setEnterFadeDuration(10)
+        animationDrawable.setExitFadeDuration(5000)
+        animationDrawable.start()
+    }
+
+    private fun runEntranceAnimations() {
+        binding.aiAnimationView.alpha = 0f
+        binding.titleTextView.alpha = 0f
+        binding.subtitleTextView.alpha = 0f
+        binding.inputCard.alpha = 0f
+        binding.generatePlanButton.alpha = 0f
+        
+        binding.aiAnimationView.scaleX = 0.5f
+        binding.aiAnimationView.scaleY = 0.5f
+        binding.inputCard.translationY = 150f
+        binding.generatePlanButton.translationY = 150f
+
+        binding.aiAnimationView.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(800).setStartDelay(300).start()
+        binding.titleTextView.animate().alpha(1f).setDuration(800).setStartDelay(600).start()
+        binding.subtitleTextView.animate().alpha(1f).setDuration(800).setStartDelay(700).start()
+        binding.inputCard.animate().alpha(1f).translationY(0f).setDuration(1000).setStartDelay(900).start()
+        binding.generatePlanButton.animate().alpha(1f).translationY(0f).setDuration(1000).setStartDelay(1100).start()
     }
 }

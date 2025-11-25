@@ -5,6 +5,7 @@ import android.os.CountDownTimer
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.sb_ai.databinding.ActivityPomodoroBinding
+import com.example.sb_ai.managers.StudyStreakManager
 import com.google.firebase.auth.FirebaseAuth
 import com.example.sb_ai.utils.FirestoreHelper
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ class PomodoroActivity : AppCompatActivity() {
     private var timeLeftInMillis: Long = START_TIME_IN_MILLIS
     private var timerRunning: Boolean = false
     private var sessionsCompleted: Int = 0
+    private var isBreakTime: Boolean = false
 
     private lateinit var auth: FirebaseAuth
     private lateinit var firestoreHelper: FirestoreHelper
@@ -61,20 +63,37 @@ class PomodoroActivity : AppCompatActivity() {
             override fun onFinish() {
                 timerRunning = false
                 binding.startButton.text = "Start"
-                Toast.makeText(this@PomodoroActivity, "Session Complete!", Toast.LENGTH_SHORT).show()
-                sessionsCompleted++
-                binding.sessionsCompletedTextView.text = "Sessions Completed: $sessionsCompleted"
-
-                val userId = auth.currentUser?.uid
-                if (userId != null) {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        // TODO: Update sessionsCompleted in Firestore
-                        // firestoreHelper.updateSessionsCompleted(userId, sessionsCompleted)
+                
+                if (!isBreakTime) {
+                    // Study session completed
+                    sessionsCompleted++
+                    binding.sessionsCompletedTextView.text = "Sessions Completed: $sessionsCompleted"
+                    Toast.makeText(this@PomodoroActivity, "Study Session Complete! Take a break.", Toast.LENGTH_SHORT).show()
+                    
+                    val userId = auth.currentUser?.uid
+                    if (userId != null) {
+                        CoroutineScope(Dispatchers.IO).launch {
+                            // Update streak
+                            StudyStreakManager.updateStreak(userId)
+                            // TODO: Update sessionsCompleted in Firestore
+                            // firestoreHelper.updateSessionsCompleted(userId, sessionsCompleted)
+                        }
                     }
+                    
+                    // Switch to break
+                    timeLeftInMillis = BREAK_TIME_IN_MILLIS
+                    isBreakTime = true
+                    binding.countdownTextView.setTextColor(getColor(android.R.color.holo_green_dark))
+                } else {
+                    // Break session completed
+                    Toast.makeText(this@PomodoroActivity, "Break Over! Ready to study?", Toast.LENGTH_SHORT).show()
+                    
+                    // Switch to study
+                    timeLeftInMillis = START_TIME_IN_MILLIS
+                    isBreakTime = false
+                    binding.countdownTextView.setTextColor(getColor(android.R.color.black))
                 }
-
-                // Start break timer or reset
-                timeLeftInMillis = BREAK_TIME_IN_MILLIS // For break
+                
                 updateCountDownText()
             }
         }.start()
@@ -90,10 +109,15 @@ class PomodoroActivity : AppCompatActivity() {
     }
 
     private fun resetTimer() {
-        countDownTimer.cancel()
+        if (::countDownTimer.isInitialized) {
+            countDownTimer.cancel()
+        }
+        
+        isBreakTime = false
         timeLeftInMillis = START_TIME_IN_MILLIS
         timerRunning = false
         binding.startButton.text = "Start"
+        binding.countdownTextView.setTextColor(getColor(android.R.color.black))
         updateCountDownText()
     }
 

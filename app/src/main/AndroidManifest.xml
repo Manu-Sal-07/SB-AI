@@ -4,6 +4,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Bluetooth Permissions for modern and legacy Android versions -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -14,6 +20,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SBAI"
         android:networkSecurityConfig="@xml/network_security_config">
+
+        <!-- Recommended: Google Ads App ID -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
 
         <activity
             android:name=".activities.LoginActivity"
@@ -33,6 +44,15 @@
         <activity android:name=".activities.ProfileActivity" />
         <activity android:name=".activities.StudyPlanDisplayActivity" />
         <activity android:name=".activities.SavedPlansActivity" />
+        <activity android:name=".activities.QuizActivity" />
+        <activity android:name=".activities.ChatActivity" />
+        <activity android:name=".activities.ClassStudentsActivity" />
+        <activity android:name=".activities.UpdateMarksActivity" />
+        <activity android:name=".activities.MarksActivity" />
+        <activity android:name=".activities.ClassDetailsActivity" />
+        <activity android:name=".activities.ClassListActivity" />
+        <activity android:name=".activities.StudentListActivity" />
+        <activity android:name=".activities.MarksEntryActivity" />
 
 
     </application>

@@ -1,45 +1,37 @@
-package com.example.sb_ai.activities // or a new 'adapters' package
+package com.example.sb_ai.adapters
 
-import android.content.Intent    
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.sb_ai.R
-import java.text.SimpleDateFormat
-import java.util.*
+import com.example.sb_ai.databinding.ItemSavedPlanBinding
+import com.example.sb_ai.models.StudyPlan
 
-class SavedPlansAdapter(private val plans: List<StudyPlan>) : RecyclerView.Adapter<SavedPlansAdapter.PlanViewHolder>() {
-
-    class PlanViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val topicTextView: TextView = view.findViewById(R.id.planTopicTextView)
-        val timestampTextView: TextView = view.findViewById(R.id.planTimestampTextView)
-    }
+class SavedPlansAdapter(
+    private val plans: List<StudyPlan>,
+    private val onClick: (StudyPlan) -> Unit
+) : RecyclerView.Adapter<SavedPlansAdapter.PlanViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlanViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_saved_plan, parent, false)
-        return PlanViewHolder(view)
+        val binding = ItemSavedPlanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return PlanViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: PlanViewHolder, position: Int) {
         val plan = plans[position]
-        holder.topicTextView.text = plan.topic
-
-        // Format the timestamp into a readable date
-        val sdf = SimpleDateFormat("dd MMM, yyyy 'at' hh:mm a", Locale.getDefault())
-        holder.timestampTextView.text = "Saved on: ${sdf.format(Date(plan.timestamp))}"
-
-        // Handle item click
-        holder.itemView.setOnClickListener {
-            val context = holder.itemView.context
-            val intent = Intent(context, StudyPlanDisplayActivity::class.java).apply {
-                putExtra("STUDY_PLAN_CONTENT", plan.content)
-                putExtra("STUDY_TOPIC", plan.topic)
-            }
-            context.startActivity(intent)
-        }
+        holder.bind(plan)
     }
 
-    override fun getItemCount() = plans.size
+    override fun getItemCount(): Int = plans.size
+
+    inner class PlanViewHolder(private val binding: ItemSavedPlanBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(plan: StudyPlan) {
+            binding.planTopicTextView.text = plan.topic
+            binding.planProgressBar.progress = plan.progress
+            binding.planProgressTextView.text = "${plan.progress}%"
+
+            itemView.setOnClickListener {
+                onClick(plan)
+            }
+        }
+    }
 }

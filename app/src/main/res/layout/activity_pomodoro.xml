@@ -33,34 +33,36 @@
         app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
         app:layout_constraintVertical_bias="0.4"/>
 
+    <!-- This MUST be a TextView -->
+
     <LinearLayout
         android:id="@+id/buttonLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="180dp"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="100dp">
+        app:layout_constraintHorizontal_bias="0.465"
+        app:layout_constraintStart_toStartOf="parent">
 
         <!-- This MUST be a Button-->
-       <Button
-           android:id="@+id/startButton"
-           android:layout_width="wrap_content"
-           android:layout_height="wrap_content"
-           android:text="Start"
-           android:layout_marginEnd="16dp"/>
+        <Button
+            android:id="@+id/startButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:text="Start" />
 
-       <!-- This MUST be a Button -->
-       <Button
-        android:id="@+id/resetButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Reset" />
-</LinearLayout>
+        <!-- This MUST be a Button -->
+        <Button
+            android:id="@+id/resetButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reset" />
+    </LinearLayout>
 
-<!-- This MUST be a TextView -->
-<TextView
+    <TextView
     android:id="@+id/sessionsCompletedTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -70,5 +72,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="24dp"/>
+
+    <!-- Bottom Navigation View -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigationView"
+        android:layout_width="386dp"
+        android:layout_height="72dp"
+        android:background="?android:attr/windowBackground"
+        app:itemIconTint="@color/bottom_nav_color_selector"
+        app:itemTextColor="@color/bottom_nav_color_selector"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:menu="@menu/bottom_nav_menu" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -64,10 +64,10 @@ class MarksFragment : Fragment() {
         )
 
         val subjects = listOf(
-            Subject("Mathematics 101", "MATH101", "A", mathAssessments, "3/50"),
-            Subject("Physics 101", "PHY101", "B", physicsAssessments, "15/50"),
-            Subject("Chemistry 101", "CHEM101", "A", chemistryAssessments, "5/50"),
-            Subject("Biology 101", "BIO101", "B", biologyAssessments, "12/50")
+            Subject("Mathematics 101", "MATH101", "A", mathAssessments, "Rank: 3/50"),
+            Subject("Physics 101", "PHY101", "B", physicsAssessments, "Rank: 15/50"),
+            Subject("Chemistry 101", "CHEM101", "A", chemistryAssessments, "Rank: 5/50"),
+            Subject("Biology 101", "BIO101", "B", biologyAssessments, "Rank: 12/50")
         )
 
         marksAdapter.subjects = subjects

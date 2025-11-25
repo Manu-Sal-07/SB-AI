@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep no-argument constructors for model classes for Firebase Firestore deserialization
+-keepclassmembers class com.example.sb_ai.models.** { <init>(...); }

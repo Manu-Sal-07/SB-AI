@@ -2,3 +2,7 @@ Flask
 python-dotenv
 langchain
 langchain_openai
+groq
+chromadb
+tiktoken
+sentence_transformers

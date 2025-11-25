@@ -7,7 +7,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.sb_ai.R
 
-class MarksAdapter(private var marksList: List<Mark>) :
+import com.example.sb_ai.models.FirestoreMark
+
+class MarksAdapter(private var marksList: List<FirestoreMark>) :
     RecyclerView.Adapter<MarksAdapter.MarkViewHolder>() {
 
     class MarkViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -22,14 +24,17 @@ class MarksAdapter(private var marksList: List<Mark>) :
     }
 
     override fun onBindViewHolder(holder: MarkViewHolder, position: Int) {
-        val mark = marksList[position]
-        holder.subjectTextView.text = mark.subject
-        holder.scoreTextView.text = mark.score.toString()
+        val firestoreMark = marksList[position]
+        holder.subjectTextView.text = firestoreMark.subjectName
+        // Calculate average score from assessments
+        val totalScore = firestoreMark.assessments.sumOf { it.score }
+        val averageScore = if (firestoreMark.assessments.isNotEmpty()) totalScore / firestoreMark.assessments.size else 0
+        holder.scoreTextView.text = averageScore.toString()
     }
 
     override fun getItemCount(): Int = marksList.size
 
-    fun updateMarks(newMarks: List<Mark>) {
+    fun updateMarks(newMarks: List<FirestoreMark>) {
         marksList = newMarks
         notifyDataSetChanged()
     }

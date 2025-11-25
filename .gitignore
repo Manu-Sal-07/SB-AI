@@ -39,3 +39,6 @@ captures/
 # Other generated files
 /app/release/
 /app/debug/
+
+# Ignore environment files
+.env

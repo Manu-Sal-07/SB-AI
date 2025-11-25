@@ -1,57 +1,37 @@
 package com.example.sb_ai.adapters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.sb_ai.R
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.sb_ai.databinding.ItemSavedPlanBinding
+import com.example.sb_ai.models.StudyPlan
 
-data class SavedPlan(
-    val id: String,
-    val topic: String,
-    val content: String,
-    val timestamp: Long
-)
+class SavedPlanAdapter(
+    private val plans: List<StudyPlan>,
+    private val onClick: (StudyPlan) -> Unit
+) : RecyclerView.Adapter<SavedPlanAdapter.PlanViewHolder>() {
 
-class SavedPlanAdapter(private val plans: MutableList<SavedPlan>, private val listener: OnItemClickListener)
-    : RecyclerView.Adapter<SavedPlanAdapter.SavedPlanViewHolder>() {
-
-    interface OnItemClickListener {
-        fun onItemClick(plan: SavedPlan)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlanViewHolder {
+        val binding = ItemSavedPlanBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return PlanViewHolder(binding)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SavedPlanViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_saved_plan, parent, false)
-        return SavedPlanViewHolder(view)
-    }
-
-    override fun onBindViewHolder(holder: SavedPlanViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: PlanViewHolder, position: Int) {
         val plan = plans[position]
-        holder.bind(plan, listener)
+        holder.bind(plan)
     }
 
     override fun getItemCount(): Int = plans.size
 
-    fun updatePlans(newPlans: List<SavedPlan>) {
-        plans.clear()
-        plans.addAll(newPlans)
-        notifyDataSetChanged()
-    }
+    inner class PlanViewHolder(private val binding: ItemSavedPlanBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(plan: StudyPlan) {
+            binding.planTopicTextView.text = plan.topic
+            binding.planProgressBar.progress = plan.progress
+            binding.planProgressTextView.text = "${plan.progress}%"
 
-    class SavedPlanViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val planTopicTextView: TextView = itemView.findViewById(R.id.planTopicTextView)
-        private val planTimestampTextView: TextView = itemView.findViewById(R.id.planTimestampTextView)
-
-        fun bind(plan: SavedPlan, listener: OnItemClickListener) {
-            planTopicTextView.text = plan.topic
-            val sdf = SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault())
-            planTimestampTextView.text = "Saved on: ${sdf.format(Date(plan.timestamp))}"
-
-            itemView.setOnClickListener { listener.onItemClick(plan) }
+            itemView.setOnClickListener {
+                onClick(plan)
+            }
         }
     }
 }

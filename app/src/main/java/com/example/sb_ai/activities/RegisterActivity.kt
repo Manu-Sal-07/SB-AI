@@ -1,9 +1,12 @@
 package com.example.sb_ai.activities
 
 import android.content.Intent
+import android.graphics.drawable.AnimationDrawable
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
+import com.example.sb_ai.R
 import com.example.sb_ai.databinding.ActivityRegisterBinding
 import com.google.firebase.auth.FirebaseAuth
 import com.example.sb_ai.utils.FirestoreHelper
@@ -22,6 +25,8 @@ class RegisterActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        startBackgroundAnimation()
 
         auth = FirebaseAuth.getInstance()
         firestoreHelper = FirestoreHelper()
@@ -60,8 +65,15 @@ class RegisterActivity : AppCompatActivity() {
             }
         }
 
-        binding.loginTextView.setOnClickListener {
+        binding.signInTextView.setOnClickListener {
             finish() // Go back to LoginActivity
         }
+    }
+
+    private fun startBackgroundAnimation() {
+        val animationDrawable = findViewById<ConstraintLayout>(R.id.root_layout).background as AnimationDrawable
+        animationDrawable.setEnterFadeDuration(10)
+        animationDrawable.setExitFadeDuration(5000)
+        animationDrawable.start()
     }
 }

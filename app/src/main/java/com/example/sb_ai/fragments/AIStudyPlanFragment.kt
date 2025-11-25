@@ -1,3 +1,4 @@
+/*
 package com.example.sb_ai.fragments
 
 import android.content.Intent
@@ -138,3 +139,4 @@ class AIStudyPlanFragment : Fragment() {
         _binding = null
     }
 }
+*/
